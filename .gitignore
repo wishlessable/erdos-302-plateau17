@@ -1,0 +1,14 @@
+/.lake/
+__pycache__/
+*.pyc
+*.olean
+*.ilean
+*.aux
+*.out
+*.synctex.gz
+/plateau17.log
+/plateau17.xdv
+/plateau17.fls
+/plateau17.fdb_latexmk
+.DS_Store
+Thumbs.db

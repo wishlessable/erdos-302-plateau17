@@ -1,0 +1,871 @@
+% Shuwen Chen, 30 December 2026. Single-file source. No BibTeX step.
+% Build with tectonic plateau17.tex, or run a current LaTeX engine twice.
+% The marked blocks can be checked with python -I -S -B -O check.py --check-tex.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,left=27mm,right=27mm,top=27mm,bottom=26mm,
+            headheight=14pt,headsep=13pt,footskip=29pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{xcolor,microtype}
+\usepackage[unicode,bookmarksnumbered]{hyperref}
+\definecolor{ink}{RGB}{24,63,92}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+  pdftitle={An exact seventeen-step plateau in Erd\H{o}s Problem 302},
+  pdfauthor={Shuwen Chen},
+  pdfsubject={Combinatorial number theory and reciprocal-sum-free sets},
+  pdfkeywords={unit fractions, extremal sets, hypergraph covers, Lean, A390395}}
+\urlstyle{same}
+\frenchspacing
+\setlength{\emergencystretch}{1.1em}
+\setlength{\parindent}{1.35em}
+\setlength{\abovecaptionskip}{5pt}
+\makeatletter
+\long\def\@makecaption#1#2{%
+  \vskip\abovecaptionskip
+  \begingroup\small
+    \sbox\@tempboxa{\textbf{#1.}\enspace #2}%
+    \ifdim\wd\@tempboxa>\hsize
+      \noindent\textbf{#1.}\enspace #2\par
+    \else
+      \global\@minipagefalse
+      \hb@xt@\hsize{\hfil\box\@tempboxa\hfil}%
+    \fi
+  \endgroup
+  \vskip\belowcaptionskip}
+\makeatother
+\setlength{\belowcaptionskip}{4pt}
+\setlength{\floatsep}{13pt}
+\setlength{\textfloatsep}{16pt plus 3pt minus 4pt}
+\setlength{\intextsep}{15pt plus 3pt minus 4pt}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.1}
+\renewcommand{\floatpagefraction}{.76}
+\clubpenalty=9000
+\widowpenalty=9000
+\displaywidowpenalty=9000
+\raggedbottom
+
+\makeatletter
+\def\ps@paper{%
+  \def\@oddhead{\small\itshape Shuwen Chen\hfil An exact seventeen-step plateau}%
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{\hfil\small\thepage\hfil}%
+  \let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{paper}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\D}{\Delta f}
+\newcommand{\divs}{\mathcal D}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\newcommand{\startA}{%
+% begin-A
+2233365172411075715793213143109377336206026306026232679843983132615124316704522513
+% end-A
+}
+\newcommand{\crtR}{%
+% begin-R
+1535804491516720010621261876693755084155348641976481702909880756040914
+% end-R
+}
+\newcommand{\crtM}{%
+% begin-M
+5612850043302958407155266821779618773122940626369942446262556235301600
+% end-M
+}
+\newcommand{\crtT}{%
+% begin-T
+397902162926
+% end-T
+}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries An exact seventeen-step plateau\\[3pt]
+   in Erd\H{o}s Problem 302\par}
+  \vspace{12pt}
+  {\large Shuwen Chen\par}
+  \vspace{2pt}
+  {\small\href{mailto:chenshuwen0523@gmail.com}{\texttt{chenshuwen0523@gmail.com}}\par}
+  \vspace{6pt}
+  {\small 30 December 2026\par}
+\end{center}
+
+\begin{abstract}
+Let $f(n)$ be the largest size of a subset of $\{1,\ldots,n\}$ containing
+no three distinct integers $a,b,c$ with $1/a=1/b+1/c$.
+We exhibit an $82$-digit integer $A$ for which the level set of $f(A)$
+consists of exactly the eighteen integers from $A$ to $A+17$.
+The proof transfers a single increment of $f$ through a multiplier
+whose divisors are sufficiently far apart. We arrange seventeen such
+transfers at consecutive integers by simultaneous congruences.
+Fourteen initial increments follow from finite covering certificates.
+For the other three, a local exchange on twelve vertices avoids computing
+an extremal cardinality. We give a Lean formalization and a separate
+integer verifier in Python.
+\end{abstract}
+
+\section{The plateau}\label{sec:result}
+
+Write $[n]=\{1,\ldots,n\}$, with $[0]=\varnothing$. Call a set of positive
+integers \emph{admissible} if it contains no distinct $a,b,c$ satisfying
+\begin{equation}\label{eq:recip}
+  \frac1a=\frac1b+\frac1c.
+\end{equation}
+Let $f(n)$ be the maximum size of an admissible subset of $[n]$.
+The function occurs in Erd\H{o}s Problem 302~\cite{bloom} and is
+OEIS A390395~\cite{oeis}. Erd\H{o}s and Graham~\cite[p.~37]{eg}
+discuss the underlying density question. We study the individual
+increments $\D(n)=f(n)-f(n-1)$ for $n\ge1$.
+Each belongs to $\{0,1\}$, since an old admissible set remains admissible
+and deleting $n$ from a new one costs at most one element.
+
+\begin{theorem}\label{thm:main}
+Let
+{\small
+\[
+ A=\startA .
+\]}
+Then
+\begin{equation}\label{eq:main}
+ f(A-1)+1=f(A)=f(A+1)=\cdots=f(A+17)=f(A+18)-1 .
+\end{equation}
+In particular, for every integer $n\ge0$,
+\[
+ f(n)=f(A)\quad\Longleftrightarrow\quad A\le n\le A+17 .
+\]
+\end{theorem}
+
+We count zero increments, so eighteen equal values give seventeen steps.
+The outer increments certify maximality under inclusion.
+The argument determines neither $f(A)$ nor the limiting density.
+
+\paragraph{Previous examples.}
+Sodelin~\cite{sodelin} proved $f(731)=f(732)$ and a large-prime
+identity for increments. Combining Koch's table through $1781$~\cite{koch,oeis}
+with the extension through $2180$ by elcontemplador~\cite{extension},
+we find two longest runs in these tables, each of three steps,
+\[
+ f(1072)=\cdots=f(1075)=890,\qquad
+ f(1642)=\cdots=f(1645)=1359.
+\]
+To the best of our knowledge, the plateau in Theorem~\ref{thm:main} is
+the longest explicitly exhibited plateau for this function. The search
+of public sources is dated 30 December 2026 and described in the supplement.
+We claim neither a global upper bound nor a least starting point.
+
+\paragraph{Strategy.}
+Choose bases $m_j$ with $\D(m_j)=0$ for $1\le j\le17$
+and solve $A\equiv-j\pmod {m_j}$ simultaneously. The difficulty is to
+control the divisors of all seventeen quotients $(A+j)/m_j$ at once.
+The same argument with base $1$ gives the two outer increments.
+
+
+\section{Transferring a single increment}\label{sec:transfer}
+
+View the sorted solutions $a<b<c$ of~\eqref{eq:recip} in $[n]$ as the
+edges of a hypergraph $H_n$. An admissible set is an independent set in
+$H_n$. Sorting loses no solution, since $a$ is smaller than both $b$ and
+$c$. Clearing denominators gives $bc=a(b+c)$, whence
+\begin{equation}\label{eq:three}
+ (b-a)(c-a)=a^2,\qquad
+ (b-a)(b+c)=b^2,\qquad
+ (c-a)(b+c)=c^2 .
+\end{equation}
+
+Let $\divs(s)$ denote the positive divisors of the positive integer $s$.
+Say they are \emph{$k$-separated} if $kd\le e$ whenever
+$d,e\in\divs(s)$ and $d<e$. It suffices to test consecutive divisors.
+
+\begin{lemma}\label{lem:split}
+Suppose $\divs(s)$ is $k$-separated, where $k\ge2$.
+If $0<U,V<ks$ and $s^2\mid UV$, then $s\mid U$ and $s\mid V$.
+\end{lemma}
+\begin{proof}
+Let $D=\gcd(U,s^2)$. Then $D\mid U$ and $s^2/D\mid V$ since
+$\gcd(U/D,s^2/D)=1$. Write $D=s d/e$ with $d,e\mid s$.
+Indeed, take $g=\gcd(D,s)$, $d=D/g$ and $e=s/g$.
+For a prime of exponent $\alpha$ in $s$, its exponent in $D$ is at most
+$2\alpha$, so its exponent in $d$ is at most $\alpha$.
+Now $s d/e\le U<ks$ and $s e/d\le V<ks$.
+Consequently $d<ke$ and $e<kd$, which force $d=e$ by separation.
+Thus $D=s=s^2/D$.
+\end{proof}
+
+\begin{proposition}[Divisor separation]\label{prop:transfer}
+For positive integers $m,s$, if $\divs(s)$ is $2m$-separated, then
+\begin{equation}\label{eq:transfer}
+             \D(ms)=\D(m).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Suppose an edge of $H_{ms}$ has a vertex divisible by $s$.
+Use the identity in~\eqref{eq:three} with that vertex squared on
+the right. Both factors on the left are positive and strictly less than
+$2ms$, since $b<c\le ms$. Lemma~\ref{lem:split} makes both factors
+divisible by $s$. If the vertex is $a$, use the two differences to
+obtain $s\mid b,c$. If it is $b$ or $c$, the difference gives
+$s\mid a$ and the sum gives divisibility of the remaining vertex.
+
+It follows that no edge crosses between the multiples of $s$ and their
+complement. Dividing the multiples by $s$ preserves the reciprocal
+equation. Their induced hypergraph is therefore $H_m$ at height $ms$
+and $H_{m-1}$ at height $ms-1$. The complement is unchanged.
+If $\alpha$ is its independence number, separate optima can be combined,
+and restricting any independent set bounds its size by their sum.
+Hence
+\[
+ f(ms)=\alpha+f(m),\qquad f(ms-1)=\alpha+f(m-1).
+\]
+Subtracting proves~\eqref{eq:transfer}.
+\end{proof}
+
+The prime case $s>2m$ recovers Sodelin's identity~\cite{sodelin}.
+The composite case can work even when successive prime transfers fail.
+
+For $m=1$ there is a converse at the level of edges. If $d,e\mid s$ and
+$d<e<2d$, put $b=se/d-s$ and $a=s-sd/e$.
+Then $a,b$ are positive integers, $b/a=e/d>1$ and $b<s$.
+The identity $(s-a)(b+s)=s^2$ gives an edge with largest vertex $s$.
+Thus $2$-separation is equivalent to the absence of such an edge.
+
+\section{Nineteen simultaneous factorizations}\label{sec:arithmetic}
+
+For $0\le j\le18$ put $s_j=(A+j)/m_j$, with the bases $m_j$ in
+Table~\ref{tab:profile}. To give all factorizations compactly, let $P_j$
+be the list in the last column and set
+\begin{equation}\label{eq:cofactor}
+ b_j=\prod_{p\in P_j}p,\qquad q_j=\frac{A+j}{m_j b_j}.
+\end{equation}
+An empty list has product $1$. Thus the full list of prime factors of
+$s_j$ is $P_j$ followed by $q_j$. In particular, an empty list means that
+$s_j$ itself is prime. The outer rows concern $A$ and $A+18$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Bases and factors. Recover the last prime of each multiplier from~\eqref{eq:cofactor}.}
+\label{tab:profile}
+\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.11}
+\begin{tabular}{@{}rrrl@{}}
+\toprule
+$j$ & $m_j$ & $|\divs(s_j)|$ & $P_j$ \\
+\midrule
+% begin-profile
+0 & 1 & 32 & $67,\;16649,$ \\
+ &  &  & $192442262857728857,\;162370075541213735483$ \\
+\midrule
+1 & 233954293969978 & 2 & $\varnothing$ \\
+2 & 435 & 4 & $15005678459695519$ \\
+3 & 308 & 8 & $75202429,\;7823742344428457$ \\
+4 & 2183 & 8 & $6673,\;61400796334711946759$ \\
+5 & 6 & 16 & $12011,\;1040539759341485797,$ \\
+ &  &  & $810931180481356512281749$ \\
+6 & 943 & 4 & $10424739233621115049720910796779$ \\
+7 & 40 & 8 & $1929295098675859,\;76216311327777673379$ \\
+8 & 1431 & 8 & $323816557,\;643402652728013$ \\
+9 & 1578885406071658 & 2 & $\varnothing$ \\
+10 & 637 & 2 & $\varnothing$ \\
+11 & 12 & 2 & $\varnothing$ \\
+12 & 1075 & 4 & $2441$ \\
+13 & 9665050421382898 & 2 & $\varnothing$ \\
+14 & 627 & 2 & $\varnothing$ \\
+15 & 1952 & 4 & $103099$ \\
+16 & 527 & 4 & $16699$ \\
+17 & 630 & 4 & $331860724661$ \\
+\midrule
+18 & 1 & 4 & $119363$ \\
+% end-profile
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}\label{prop:arith}
+All nineteen $s_j$ are positive integers. For each $j$ the primes in
+$P_j$ and $q_j$ are distinct, and $\divs(s_j)$ is $2m_j$-separated.
+\end{proposition}
+\begin{proof}
+We describe the finite integer calculation in full. Divide $A+j$ by
+$m_j b_j$ in each row. The remainder is zero in all nineteen divisions.
+For primality we use the recursive certificates in
+\file{search/lucas.json} and \file{search/local_lucas.json}, with paths
+relative to \file{verification/}. Each record for $p>2$ gives an integer
+$u$ with $1<u<p$ and a list of previously certified primes, with
+multiplicity, whose product is $p-1$. Starting with $2$, check this
+product and
+\begin{equation}\label{eq:lucas}
+ u^{p-1}\equiv1\pmod p,\qquad
+ \gcd\bigl(u^{(p-1)/r}-1,p\bigr)=1\quad(r\text{ a distinct prime in the list}).
+\end{equation}
+Indeed, modulo any prime $\ell\mid p$ the order of $u$ divides $p-1$.
+A proper divisor would divide $(p-1)/r$ for some such $r$, contrary to
+the gcd check. Hence $p-1\mid\ell-1$ and $\ell=p$.
+This verifies $590$ distinct primes including $2$ and the primes used
+in Section~\ref{sec:exchange}.
+
+For each row the factor list is strictly increasing. Starting with
+$D=\{1\}$, replace $D$ by $D\cup\{pd:d\in D\}$ for each prime in the
+list. This generates all divisors by induction. Sort $D$ and test
+$2m_jd_i\le d_{i+1}$ on successive entries. The counts in
+Table~\ref{tab:profile} sum to $120$, and all $120-19=101$
+inequalities hold. The routines \file{lucas} and \file{check_profile}
+in \file{check.py} perform these calculations directly from the
+certificate records and the displayed table.
+\end{proof}
+
+Row $5$ explains the use of composite multipliers.
+Its largest prime $q_5$ is less than $12b_5$, so it cannot be
+adjoined last by the prime identity. Any permitted order would have
+to be increasing. Nevertheless the least ratio of successive divisors
+of $s_5$ is attained at the pair
+\[
+ d=12497923049450585907767,\qquad e=810931180481356512281749.
+\]
+Here $64d<e<65d$, whereas we need only $12d\le e$.
+In every other interior row the primes in increasing order also
+permit successive prime transfers.
+
+\paragraph{Finding the interval.}
+For $N=A+1$ the congruences are $N\equiv1-j\pmod{m_j}$.
+Their simultaneous solutions form $R+M\mathbb Z$, where
+{\small
+\[
+ \begin{aligned}
+ R&=\crtR,\\
+ M&=\crtM.
+ \end{aligned}
+\]}
+Indeed $R+j-1$ is divisible by $m_j$ for every $j$, and
+$M=\operatorname{lcm}(m_1,\ldots,m_{17})$.
+Sieving this progression for suitable cofactors and checking the
+surviving factorizations led to the choice
+\[
+                     N=R+\crtT\,M.
+\]
+Only this single parameter value is used in the proof.
+
+
+\section{Three large bases by local exchange}\label{sec:exchange}
+
+The bases in rows $1,9,13$ are too large for the finite tables in
+Section~\ref{sec:small}. A replacement inside a small set of vertices
+determines their increments without finding a maximum independent set.
+
+\begin{lemma}[Local exchange]\label{lem:exchange}
+Suppose $H_n$ has $k$ disjoint edges $\{c_i,x_i,y_i\}$ with $n$
+among the $c_i$. Put $C=\{c_i\}$ and $X=\{x_i,y_i\}$, taking all
+indices. If every edge of $H_{n-1}$ meeting $X$ also meets $C$, then
+$\D(n)=0$.
+\end{lemma}
+\begin{proof}
+An independent set $S$ meets the $k$ edges in at most $2k$ vertices
+altogether. The set
+\[
+             S'=\bigl(S\setminus(C\cup X)\bigr)\cup X
+\]
+therefore has at least $|S|$ vertices and lies in $[n-1]$. An edge in
+$S'$ would have to meet $X$, since $S$ was independent. The hypothesis
+would then make it meet $C$, which is disjoint from $S'$.
+Apply this replacement to an optimum and use monotonicity.
+\end{proof}
+
+\begin{proposition}\label{prop:large}
+For $j\in\{1,9,13\}$, one has $\D(m_j)=0$.
+\end{proposition}
+\begin{proof}
+We give a common construction for the three instances. Take the four
+parameters $p,q,U,V$ from Table~\ref{tab:params} and put
+\[
+ h=(q-p)/6,\qquad r=2p-q,\qquad t=2r-p,\qquad B=UV .
+\]
+The edge containing the new vertex is
+\[
+  (c_0,x_0,y_0)=(2pqB,\,qrB,\,2prB),\qquad c_0=m_j=n.
+\]
+Here $x_0^{-1}=y_0^{-1}+c_0^{-1}$ because $q+r=2p$.
+For three auxiliary edges let
+\[
+ (\alpha_1,\beta_1)=(t,2r),\quad
+ (\alpha_2,\beta_2)=(4h,3q),\quad
+ (\alpha_3,\beta_3)=(4h,3p).
+\]
+Set $\ell_i=\alpha_i U+\beta_i V$ and
+\[
+  (c_i,x_i,y_i)=(\alpha_i\beta_i B,\,
+              \alpha_i U\ell_i,\,\beta_i V\ell_i),\qquad 1\le i\le3.
+\]
+Then $1/x_i+1/y_i=1/c_i$. Direct substitution gives twelve distinct
+positive integers in $[n]$ for each row.
+
+\begin{table}[htbp]
+\centering
+\caption{Parameters for the local exchanges and the three resulting linear forms.}
+\label{tab:params}
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$j$ & $p$ & $q$ & $U$ & $V$ & $\ell_1$ & $\ell_2$ & $\ell_3$ \\
+\midrule
+% begin-parameters
+1 & 653 & 839 & 41759 & 5113 & 16509821 & 18047537 & 15194483 \\
+9 & 1021 & 1303 & 72287 & 8209 & 45168061 & 45678937 & 38734123 \\
+13 & 1667 & 2141 & 105019 & 12893 & 106271359 & 115997743 & 97663897 \\
+% end-parameters
+\bottomrule
+\end{tabular}
+\end{table}
+
+It remains to check the old edges through $X$.
+Put $w=12hrB$ and $z=ptB$. In each instance the complete list in
+$H_{n-1}$ consists of the three auxiliary edges and
+\begin{equation}\label{eq:extra}
+        \{w,c_2,x_0\},\qquad \{w,c_3,y_0\},\qquad \{z,c_1,y_0\}.
+\end{equation}
+We detail the enumeration to make this short list reproducible.
+For any vertex $v\in X$ and any $d\mid v^2$ with $d>v$, set $e=v^2/d$.
+Generate the following unordered triples under the indicated tests.
+\begin{equation}\label{eq:incident}
+\begin{array}{ll}
+ \{v,v+e,v+d\}        & \text{if }v+d<n,\\
+ \{v-e,d-v,v\}        & \text{if }d-v<n\text{ and }d\ne2v .
+\end{array}
+\end{equation}
+When $v=a$, the first identity of~\eqref{eq:three} gives $d=c-a>a$
+because $c-a>b-a$. When $v=b$ or $v=c$, take $d=b+c$ in the
+corresponding identity. This gives the second line. Conversely these
+formulas give edges, since the product identities imply~\eqref{eq:recip}.
+The exclusion $d=2v$ removes the repeated-denominator case.
+
+For clarity, the numbers $p,q,U,V,h,r,t,\ell_1,\ell_2,\ell_3$ in each
+instance are prime. Trial division through the respective square roots
+suffices. The displayed products thus give all prime exponents of each
+$v\in X$, including the factor $2^2$ in $4h$. For $v=x_0,y_0,x_1,y_1,
+x_2,y_2,x_3,y_3$, in that order, the counts $|\divs(v^2)|$ are
+\[
+             81,\quad243,\quad27,\quad81,\quad135,\quad81,\quad135,\quad81 .
+\]
+For each prime power $p^\nu$ exactly dividing $v$, take exponents
+$0,\ldots,2\nu$ independently. Testing the resulting $864$ divisors
+across the eight vertices by~\eqref{eq:incident} and discarding duplicate
+triples gives precisely the six edges just listed. This calculation is
+implemented in \file{exchange} and \file{incident} in \file{check.py}.
+Each of the six edges contains a $c_i$, so Lemma~\ref{lem:exchange}
+applies with $k=4$.
+\end{proof}
+
+
+\section{Fourteen finite bases}\label{sec:small}
+
+A \emph{cover} is a set meeting every edge. The complement of a cover is
+independent, so the minimum cover size in $H_m$ is $m-f(m)$.
+We use a cover of $H_{m-1}$ of size $h$ and prove that every cover of
+$H_m$ has size at least $h+1$. Together these imply
+\begin{equation}\label{eq:sandwich}
+  m-1-h\le f(m-1)\le f(m)\le m-(h+1)=m-1-h .
+\end{equation}
+The numerical certificates used below are part of the supplement.
+The projection and weighted covering arguments build on the finite
+computations of elcontemplador~\cite{extension}.
+
+\begin{table}[htbp]
+\centering
+\caption{Finite bases. The row count is the size of the projected family.
+The last column counts the leaves in the covering proof, summed over
+six trees for $m=2183$.}
+\label{tab:small}
+\small
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{9pt}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$m$ & $h$ & $f(m-1)=f(m)$ & Rows & Leaves \\
+\midrule
+% begin-small
+6 & 0 & 5 & 1 & 1 \\
+12 & 1 & 10 & 3 & 1 \\
+40 & 4 & 35 & 5 & 1 \\
+308 & 50 & 257 & 230 & 1 \\
+435 & 73 & 361 & 367 & 5 \\
+527 & 88 & 438 & 441 & 1 \\
+627 & 105 & 521 & 540 & 1 \\
+630 & 106 & 523 & 552 & 1 \\
+637 & 108 & 528 & 555 & 2 \\
+943 & 163 & 779 & 887 & 61 \\
+1075 & 184 & 890 & 1071 & 16 \\
+1431 & 247 & 1183 & 1465 & 128 \\
+1952 & 338 & 1613 & 2104 & 2330 \\
+2183 & 381 & 1801 & 2440 & 10927 \\
+% end-small
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Witnesses and projections}\label{sec:witness}
+
+For the first inequality in~\eqref{eq:sandwich} we verify that the
+listed $h$ distinct omissions in $[m-1]$ meet every edge. An exhaustive
+enumeration consists of
+\begin{equation}\label{eq:param}
+ (a,b,c)=(kuv,\,ku(u+v),\,kv(u+v)),
+ \quad 1\le u<v,\quad \gcd(u,v)=1,\quad k\ge1,
+\end{equation}
+with $kv(u+v)\le m-1$. Indeed, writing $b=gu$ and $c=gv$ with coprime
+$u,v$ gives $a=guv/(u+v)$. Since $\gcd(uv,u+v)=1$, one has
+$g=k(u+v)$. The converse follows by substitution.
+
+To prove the upper bound, fix a map $\pi$ from $[m]$ to integer labels.
+Each \emph{projected row} supplies a triple $a<b<c$ of $H_m$ and a set
+$E$ of labels containing $\{\pi(a),\pi(b),\pi(c)\}$. Let $G$ be the
+indexed family of these rows. If $D$ covers $H_m$, then $\pi(D)$ covers
+$G$ and $|\pi(D)|\le|D|$. Thus it suffices to rule out covers of $G$
+of size at most $h$. We need only verify the triple and containment
+for each supplied row. There is no requirement that every triple of
+$H_m$ occur in the projection.
+
+\begin{example}\label{ex:12}
+At $m=12$ take $\pi(2)=3$, $\pi(12)=4$, fixing the other labels.
+The triples $(3,4,12)$, $(2,3,6)$ and $(4,6,12)$ give
+$\{3,4\},\{3,6\},\{4,6\}$. This triangle needs two labels.
+On $[11]$, omitting $6$ suffices by~\eqref{eq:param}. Hence
+$f(11)=f(12)=10$.
+\end{example}
+
+\subsection{Integer certificates for covers}\label{sec:leaves}
+
+For a group $I$ of indexed rows let $S_I=\bigcup_{i\in I}E_i$.
+If no label occurs in more than two rows of the group, counting
+incidences gives every cover $D$ the inequality
+\begin{equation}\label{eq:group}
+       |D\cap S_I|\ \ge\ d_I,\qquad d_I=\left\lceil |I|/2\right\rceil .
+\end{equation}
+Rows are counted with their listed multiplicities. A singleton group
+recovers the original covering constraint. The three rows in
+Example~\ref{ex:12} form a group with demand two.
+
+A binary tree separates the cases in which a label is absent or present.
+At a node, $Y$ denotes labels already required in $D$, and $Z$ denotes
+those forbidden. Some trees start with specified exclusions. At a leaf
+take a scale $\lambda\ge0$ and nonnegative integer multipliers $\mu_I$.
+Put
+\[
+ L=\sum_I\mu_I d_I,\qquad
+ w_v=\sum_{I:\,v\in S_I}\mu_I,\qquad
+ (x)_+=\max(x,0).
+\]
+The sums over labels range only over the union of the supports and the
+fixed labels. The test for a successful leaf is
+\begin{equation}\label{eq:leaf}
+ L-\sum_{v\in Y}w_v
+   -\sum_{v\notin Y\cup Z}(w_v-\lambda)_+
+   -\lambda(h-|Y|)>0 .
+\end{equation}
+
+\begin{lemma}\label{lem:leaf}
+If the groups satisfy the multiplicity condition, every split considers
+both possibilities, and every leaf satisfies~\eqref{eq:leaf}, then no
+cover of size at most $h$ satisfies the initial restrictions.
+\end{lemma}
+\begin{proof}
+Such a cover $D$ would follow a path to a leaf with
+$Y\subseteq D$ and $Z\cap D=\varnothing$. Weighting~\eqref{eq:group}
+and summing gives
+\[
+ L\le\sum_{v\in D}w_v
+ \le\sum_{v\in Y}w_v+\lambda(h-|Y|)
+       +\sum_{v\notin Y\cup Z}(w_v-\lambda)_+ .
+\]
+Indeed, at most $h-|Y|$ additional labels can be chosen and each
+contributes at most $\lambda$ plus its excess over $\lambda$.
+This contradicts~\eqref{eq:leaf}, including when $\lambda=0$.
+\end{proof}
+
+\subsection{Six certificate trees at 2183}\label{sec:six}
+
+Here $h=381$ and $G$ has $2440$ rows. Assume $D$ covers $G$ with
+$|D|\le381$. The tree \file{pair} starts with both $330$ and $555$
+forbidden and rules out that case. In particular $D$ meets
+$\{330,555\}$. The tree \file{old} applies to $G$ with the two extra
+rows $\{572\}$ and $\{330,555\}$. Thus no cover within budget meeting
+the pair can contain $572$.
+
+The following two rows of parameters describe all incidences needed
+for an exchange.
+\begin{equation}\label{eq:tuples}
+\begin{array}{rrrrr}
+ u&v&x&y&z\\ \hline
+ 451&2132&330&780&1230\\
+ 403&1364&234&396&558
+\end{array}
+\end{equation}
+For each tuple the only rows of $G$ meeting $\{u,v\}$ are
+\[
+       \{u,572,v\},\qquad \{u,x,z\},\qquad \{v,y,z\}.
+\]
+This is checked by scanning the $2440$ rows. Since $572\notin D$,
+at least one of $u,v$ belongs to $D$. If $u\in D$ and either $x$ or
+$z$ belongs to $D$, replace $u$ by $572$. The first row is now hit by
+$572$, the second remains hit, and all other rows are unaffected.
+The replacement preserves the pair condition because $u\notin\{330,555\}$.
+This contradicts \file{old}. Hence $u\in D$ implies $x,z\notin D$.
+The same argument with $v$ gives $y,z\notin D$ when $v\in D$.
+
+It follows that $572,1230,558$ are all absent, at least one of
+$330,780$ is absent and at least one of $234,396$ is absent.
+Writing $(a_0,a_1)=(330,780)$ and $(b_0,b_1)=(234,396)$, tree
+$\texttt{no}_{2i+j}$ rules out a cover missing
+\[
+               572,\ 1230,\ 558,\ a_i,\ b_j\qquad(i,j\in\{0,1\}).
+\]
+The four trees exhaust the possibilities and give the contradiction.
+The labels here refer to projected rows, so the replacement need only
+preserve those rows.
+
+\begin{proposition}\label{prop:small}
+The fourteen equalities in Table~\ref{tab:small} hold.
+\end{proposition}
+\begin{proof}
+For each base, the omission list meets all triples in~\eqref{eq:param}
+and the projection satisfies the containment test in
+Section~\ref{sec:witness}. The $10{,}661$ projected rows and the $13{,}476$
+leaf inequalities have been verified by integer computation.
+Appendix~\ref{sec:format} specifies the decoding rules. Table~\ref{tab:trees} gives the least left-hand side of~\eqref{eq:leaf} for each tree.
+Every minimum is positive. Lemma~\ref{lem:leaf} therefore rules out
+a cover of size at most $h$, directly for thirteen bases and by
+Section~\ref{sec:six} for $2183$. Apply~\eqref{eq:sandwich}.
+\end{proof}
+
+
+\section{Proof of the main theorem and verification}\label{sec:proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Propositions~\ref{prop:transfer} and~\ref{prop:arith}, each of the
+nineteen increments satisfies
+\[
+                 \D(A+j)=\D(m_j)\qquad(0\le j\le18).
+\]
+For $j=1,9,13$ the right-hand side vanishes by
+Proposition~\ref{prop:large}. For the other fourteen interior indices
+it vanishes by Proposition~\ref{prop:small}. At $j=0,18$ it equals
+$\D(1)=1$. Summing the interior increments and adjoining the two
+boundary equalities gives~\eqref{eq:main}. Monotonicity excludes every
+$n<A$ and every $n>A+17$ from the level set of $f(A)$.
+\end{proof}
+
+\paragraph{Formal proof.}
+The supplement uses Lean~4.24.0~\cite{lean} and the corresponding
+mathlib release~\cite{mathlib}. The module \file{Erdos302.lean}
+identifies the extremum defined by the integer equation $bc=a(b+c)$
+with the greatest admissible cardinality for~\eqref{eq:recip} over
+$\mathbb Q$. The accompanying file \file{Theorem.lean} states
+\file{main_theorem}, \file{level_set} and \file{rational_level_set}
+in the namespace \file{Erdos302.Paper17}.
+
+The primality and local exchange certificates are checked by kernel
+reduction. Some finite witness, projection and covering computations use
+\file{native_decide}. Accordingly the complete theorem depends on
+\file{Lean.ofReduceBool} and \file{Lean.trustCompiler} as well as
+\file{propext}, \file{Classical.choice} and \file{Quot.sound}.
+The two endpoint growth theorems use only the latter three.
+The source includes the corresponding \texttt{\#print axioms} commands.
+
+\paragraph{Independent arithmetic verification.}
+From the repository root, run the following command with Python 3.9 or later.
+\begin{center}
+  \file{python -I -S -B -O check.py --check-tex}
+\end{center}
+The script uses only the standard library. It starts
+from the shortened factor lists and the four parameters of each
+exchange. It reconstructs the large edges, enumerates~\eqref{eq:param}
+for the small witnesses, and checks every tree with~\eqref{eq:leaf}.
+The search summaries are compared only after the checks have succeeded.
+The Python replay and Lean share the mathematical certificates.
+The Python program neither invokes Lean nor reads its sources, proof
+terms or verification logs. It checks the finite computations, while
+the foregoing arguments justify their use. The search for candidate
+multipliers and the linear programming calculations used to find
+weights are outside the verification procedure. The option \file{--check-tex}
+also checks the constants and four tables in the paper's LaTeX source.
+
+\paragraph{Data and provenance.}
+The paper is accompanied by the full formal development, integer
+certificates, independent verifier and search code. In particular,
+the cover witness and upper certificate at $1952$ use the table and
+the tree \file{1952.xz} of elcontemplador~\cite{extension}.
+At $2183$ the final table witness is checked afresh through $2182$,
+and \file{old} is converted from \file{2178.xz} of the same source.
+The other five trees for $2183$ were computed for this construction.
+The proof verifies the resulting inequalities directly and assumes
+no tabulated extremal value. Earlier versions of this project supplied
+the general Lean modules and several of the small witnesses.
+
+\paragraph{Computational assistance.}
+OpenAI Codex assisted with the search, implementation, formalization,
+literature checks and preparation of the manuscript. HiGHS~\cite{highs}
+was used to suggest covering bounds. All accepted leaf inequalities
+use integer arithmetic.
+
+
+\clearpage
+\appendix
+\section{Checking the finite data}\label{sec:format}
+
+\noindent\textbf{Files.}
+In \file{verification/formal/runs/}, \texttt{b}$m$\texttt{.json}
+lists the omissions in $[m-1]$. The first line of
+\texttt{b}$m$\texttt{-projection.txt} gives $\pi(0),\ldots,\pi(m)$
+with position zero unused. Each later line contains $a,b,c$ and the
+labels in $E$, separated by spaces. Apply Section~\ref{sec:witness}
+and index rows from zero. Use \texttt{b}$m$\texttt{-proof.txt} with
+no initial restrictions except at $2183$, where the files are
+\file{pair.txt}, \file{old.txt} and \file{no0.txt} through \file{no3.txt}.
+Use the conditions of Section~\ref{sec:six}, appending $\{572\}$
+and then $\{330,555\}$ before indexing for \file{old.txt}.
+
+\medskip\noindent\textbf{Integer stream.}
+Subtract $48$ from each proof byte to obtain $b\in[0,63]$. Its low five
+bits give a base-$32$ digit, least significant first. Continue the integer
+exactly when $b\ge32$. Read a group count, then for each group its size
+and that many row indices. Test the multiplicity condition
+of~\eqref{eq:group}. Number groups from zero. The next integer counts
+optional derived inequalities and must be zero for these files.
+
+\medskip\noindent\textbf{Tree.}
+Read one token $b$ at each node in preorder. For $b\ge2$ split on
+label $b-1$, first reading the subtree with the label forbidden and then
+the subtree with it required. Check that the label has not already been
+fixed on this path. A token $0$ or $1$ denotes a leaf. Read the scale
+$\lambda$ and the number of terms. Starting with index $i=0$, read one
+pair $(\delta,u)$ per term. Add $\delta$ to $i$ and assign group $i$
+weight $u$ if $u>0$, or $\lambda$ if $u=0$. Add weights if an index
+recurs. Unlisted groups have weight zero. Check~\eqref{eq:leaf} and
+require the stream to end with the completed tree.
+
+\begin{table}[!htbp]
+\centering
+\caption{Depth counts splits on the longest path. The margin is the least integer on the left of~\eqref{eq:leaf}.}
+\label{tab:trees}
+\small
+\setlength{\tabcolsep}{10pt}
+\renewcommand{\arraystretch}{1.01}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Base or tree & Leaves & Groups & Depth & Margin \\
+\midrule
+% begin-trees
+\texttt{6} & 1 & 1 & 0 & 1 \\
+\texttt{12} & 1 & 3 & 0 & 1 \\
+\texttt{40} & 1 & 5 & 0 & 1 \\
+\texttt{308} & 1 & 430 & 0 & 25 \\
+\texttt{435} & 5 & 881 & 4 & 10 \\
+\texttt{527} & 1 & 641 & 0 & 1 \\
+\texttt{627} & 1 & 940 & 0 & 9 \\
+\texttt{630} & 1 & 1152 & 0 & 926 \\
+\texttt{637} & 2 & 1276 & 1 & 61 \\
+\texttt{943} & 61 & 3962 & 15 & 1 \\
+\texttt{1075} & 16 & 2649 & 9 & 14 \\
+\texttt{1431} & 128 & 6969 & 19 & 2 \\
+\texttt{1952} & 2330 & 12434 & 29 & 1 \\
+\texttt{pair} & 491 & 7504 & 23 & 1 \\
+\texttt{old} & 10343 & 35505 & 36 & 1 \\
+\texttt{no0} & 33 & 4774 & 11 & 5 \\
+\texttt{no1} & 10 & 3959 & 7 & 11 \\
+\texttt{no2} & 34 & 4536 & 12 & 2 \\
+\texttt{no3} & 16 & 4271 & 9 & 21 \\
+% end-trees
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Example.}
+For $m=6$ the only projected row is $(2,3,6)$ with image $\{2\}$.
+The stream \file{110011100} gives one group containing row zero, no
+derived inequalities, and a leaf of scale one with one term $(0,0)$.
+The group has weight one. With $h=0$, the margin in~\eqref{eq:leaf}
+is $1$, giving $f(5)=f(6)=5$.
+
+\clearpage
+\section{Comparison at small heights}\label{sec:comparison}
+
+There is a simple way to exclude a seventeen-step plateau ending at or
+below $10{,}000$ without knowing every value of $f$ in that range. If
+$n$ is the largest vertex of no edge, it can be added to any independent
+set in $H_{n-1}$, so $\D(n)=1$. By~\eqref{eq:param} the possible largest
+vertices are the multiples of $v(u+v)$ for coprime integers $1\le u<v$.
+
+For $2\le v\le100$ and each such $u$, mark all positive multiples of
+$v(u+v)$ up to $10{,}000$. Larger $v$ give none. A scan of the marked
+positions gives exactly three longest runs, each of length six,
+\[
+         4895\text{--}4900,\qquad 6495\text{--}6500,\qquad
+         8378\text{--}8383 .
+\]
+Consequently any plateau ending by $10{,}000$ has at most six steps.
+This is a necessary condition only. The calculation does not establish
+a plateau of six steps. The script \file{check_public_302.py} reproduces
+the enumeration offline with the option \file{--offline}. Its default
+mode also checks the comparison in Section~\ref{sec:result} using the
+snapshots in~\cite{extension,koch}. These comparisons are
+independent of the proof of Theorem~\ref{thm:main}.
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{4pt}
+
+\bibitem{bloom}
+T.~F. Bloom, \href{https://www.erdosproblems.com/302}{\emph{Erd\H{o}s Problem \#302}},
+Erd\H{o}s Problems.
+
+\bibitem{lean}
+L.~de Moura and S.~Ullrich, The Lean 4 theorem prover and programming
+language, in \emph{Automated Deduction -- CADE 28},
+Lecture Notes in Computer Science \textbf{12699}, Springer, 2021,
+625--635. \doi{10.1007/978-3-030-79876-5_37}.
+
+\bibitem{extension}
+elcontemplador, \emph{An exact extension of the reciprocal-triple table},
+December 2026. \href{https://github.com/elcontemplador/erdos-302-reciprocal-sets/tree/0072fe838485f307e7320003c731414db5be266e/finite}{GitHub,
+\file{finite/}, commit \file{0072fe838485}}. Includes the table,
+witnesses and covering certificates.
+
+\bibitem{eg}
+P.~Erd\H{o}s and R.~L. Graham, \emph{Old and New Problems and Results in
+Combinatorial Number Theory}, Monographies de L'Enseignement
+Math\'ematique \textbf{28}, Universit\'e de Gen\`eve, Geneva, 1980.
+\href{https://mathweb.ucsd.edu/~ronspubs/80_11_number_theory.pdf\#page=33}{Scanned edition, p.~37}.
+
+\bibitem{highs}
+Q.~Huangfu and J.~A.~J. Hall, Parallelizing the dual revised simplex
+method, \emph{Math. Program. Comput.} \textbf{10} (2018), 119--142.
+\doi{10.1007/s12532-017-0130-5}.
+
+\bibitem{koch}
+B.~L. Koch, \emph{Exact values for Erd\H{o}s problem 302 through
+$N=1{,}781$}, Zenodo, 2026. \doi{10.5281/zenodo.24446808}.
+\href{https://github.com/bennetkoch/erdos-302/tree/5ccfee4d42ee43c10fc84e4c4646d942540cda27/data}{Data snapshot, commit \file{5ccfee4d42ee}}.
+
+\bibitem{mathlib}
+The mathlib Community, The Lean mathematical library, in
+\emph{Proceedings of the 9th ACM SIGPLAN International Conference on
+Certified Programs and Proofs}, ACM, 2020, 367--381.
+\doi{10.1145/3372885.3373824}.
+
+\bibitem{oeis}
+H.~Raza, \href{https://oeis.org/A390395}{\emph{A390395}}, The On-Line Encyclopedia
+of Integer Sequences, 2025.
+\href{https://oeis.org/A390395/b390395.txt}{Table through $1781$}
+by B.~L. Koch, incorporating earlier terms by C.~W. Wu and S.~Kesarwani.
+
+\bibitem{sodelin}
+Sodelin, \emph{A large-prime identity for reciprocal-sum-free sets},
+2026. \href{https://github.com/Sodelin/oldest-conjecture-/blob/0d2885f58c5fe6eee8703cdee83a843a1594a7ea/docs/general-identity.md}{GitHub, commit \file{0d2885f58c5f}}.
+See also \href{https://github.com/techno-optimist/erdos-frontier-atlas/issues/138}{Erd\H{o}s Frontier Atlas, issue \#138}, on the equality at $732$.
+
+\end{thebibliography}
+\end{document}

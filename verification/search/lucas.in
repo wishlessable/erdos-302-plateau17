@@ -1,0 +1,60 @@
+import Mathlib.NumberTheory.LucasPrimality
+
+/-! Lucas certificates, checked by kernel reduction. -/
+
+namespace Erdos302.Runs10
+
+set_option maxRecDepth 8000
+set_option maxHeartbeats 6000000
+
+private def certPow (p a : ℕ) : List ℕ → ℕ → ℕ → Bool
+  | [], e, r => decide (e=0 ∧ r=1)
+  | v::vs, e, r =>
+    decide (r = (v*v*(if e%2=0 then 1 else a))%p) && certPow p a vs (e/2) v
+
+private theorem certPow_ok (p a : ℕ) (vs : List ℕ) {e r : ℕ}
+    (ok : certPow p a vs e r = true) : (a : ZMod p)^e = (r : ZMod p) := by
+  induction vs generalizing e r with
+  | nil =>
+    simp only [certPow,decide_eq_true_eq] at ok
+    rw [ok.1,ok.2,pow_zero,Nat.cast_one]
+  | cons v vs ih =>
+    simp only [certPow,Bool.and_eq_true,decide_eq_true_eq] at ok
+    rw [ok.1,ZMod.natCast_mod,Nat.cast_mul,Nat.cast_mul,←ih ok.2,←pow_add]
+    rcases Nat.mod_two_eq_zero_or_one e with h|h
+    · rw [if_pos h,Nat.cast_one,mul_one,show e/2+e/2=e by omega]
+    · rw [if_neg (show ¬e%2=0 by omega),←pow_succ,show e/2+e/2+1=e by omega]
+
+private def test (p a m : ℕ) : Prop :=
+  ∀ q : ℕ, q.Prime → q ∣ m → (a : ZMod p)^((p-1)/q) ≠ 1
+
+private theorem leaf (p a q r : ℕ) (vs : List ℕ) (pr : q.Prime)
+    (ok : certPow p a vs ((p-1)/q) r = true) (ne : r % p ≠ 1 % p) :
+    test p a q := by
+  intro t ht dt
+  have same := (Nat.prime_dvd_prime_iff_eq ht pr).mp dt
+  rw [same,certPow_ok p a vs ok,←Nat.cast_one]
+  intro eq
+  exact ne ((ZMod.natCast_eq_natCast_iff' r 1 p).mp eq)
+
+private theorem join {p a x y : ℕ} (l : test p a x) (r : test p a y) :
+    test p a (x*y) := by
+  intro q h d
+  rcases h.dvd_mul.mp d with dx|dy
+  · exact l q h dx
+  · exact r q h dy
+
+private theorem many {p a x : ℕ} (k : ℕ) (h : test p a x) :
+    test p a (x^k) :=
+  fun q pr d => h q pr (pr.dvd_of_dvd_pow d)
+
+private theorem step (p a : ℕ) (vs : List ℕ) {n : ℕ}
+    (ok : certPow p a vs (p-1) 1 = true) (h : test p a n) (eq : n=p-1) :
+    p.Prime := by
+  apply lucas_primality p (a : ZMod p)
+  · rw [certPow_ok p a vs ok,Nat.cast_one]
+  · rw [eq] at h
+    exact h
+
+private theorem cert2 : Nat.Prime 2 := Nat.prime_two
+

@@ -1,0 +1,2 @@
+* text=auto eol=lf
+formal/runs/*-proof.txt -text

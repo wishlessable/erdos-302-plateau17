@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "An exact seventeen-step plateau in Erdős Problem 302"
+message: "Please cite the preprint when using this result or its verification material."
+type: software
+authors:
+  - family-names: Chen
+    given-names: Shuwen
+preferred-citation:
+  type: unpublished
+  authors:
+    - family-names: Chen
+      given-names: Shuwen
+  title: "An exact seventeen-step plateau in Erdős Problem 302"
+  year: 2026
+  month: 12
+  notes: "Preprint, 30 December 2026. Includes Lean and Python verification."
+keywords:
+  - reciprocal-sum-free sets
+  - unit fractions
+  - Erdős Problem 302
+  - A390395
+  - Lean

@@ -1,0 +1,32 @@
+f(233954293969977) = f(233954293969978)    4 disjoint triples, 8 retained vertices, 6 old incident triples
+f(1578885406071657) = f(1578885406071658)    4 disjoint triples, 8 retained vertices, 6 old incident triples
+f(9665050421382897) = f(9665050421382898)    4 disjoint triples, 8 retained vertices, 6 old incident triples
+  2183/pair   leaves=491  lifts=0
+  2183/old   leaves=10343  lifts=0
+  2183/no0   leaves=33  lifts=0
+  2183/no1   leaves=10  lifts=0
+  2183/no2   leaves=34  lifts=0
+  2183/no3   leaves=16  lifts=0
+f(2182) = f(2183) = 1801    leaves=10927  lifts=0
+f(5) = f(6) = 5    leaves=1  lifts=0
+f(11) = f(12) = 10    leaves=1  lifts=0
+f(39) = f(40) = 35    leaves=1  lifts=0
+f(307) = f(308) = 257    leaves=1  lifts=0
+f(434) = f(435) = 361    leaves=5  lifts=0
+f(526) = f(527) = 438    leaves=1  lifts=0
+f(626) = f(627) = 521    leaves=1  lifts=0
+f(629) = f(630) = 523    leaves=1  lifts=0
+f(636) = f(637) = 528    leaves=2  lifts=0
+f(942) = f(943) = 779    leaves=61  lifts=0
+f(1074) = f(1075) = 890    leaves=16  lifts=0
+f(1430) = f(1431) = 1183    leaves=128  lifts=0
+f(1951) = f(1952) = 1613    leaves=2330  lifts=0
+17 bases, 13476 leaves, 0 lifted rows
+34 target primes, 499 primes including dependencies
+PASS  f(2233365172411075715793213143109377336206026306026232679843983132615124316704522513) = ... = f(2233365172411075715793213143109377336206026306026232679843983132615124316704522530)
+left: checked 32 distinct divisors, all successive ratios >= 2
+PASS  f(2233365172411075715793213143109377336206026306026232679843983132615124316704522513) = f(2233365172411075715793213143109377336206026306026232679843983132615124316704522512) + 1
+right: checked 4 distinct divisors, all successive ratios >= 2
+PASS  f(2233365172411075715793213143109377336206026306026232679843983132615124316704522531) = f(2233365172411075715793213143109377336206026306026232679843983132615124316704522530) + 1
+Endpoints: 7 target primes, 80 primes including dependencies
+PASS  exactly 17 zero increments, 18 equal consecutive values

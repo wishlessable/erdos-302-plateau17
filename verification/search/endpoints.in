@@ -1,0 +1,22 @@
+import Erdos302.RunsKK
+import Erdos302.EndpointPrimesKK
+
+namespace Erdos302.EndpointsKK
+open Scale
+
+private theorem increasing {a b : ℕ} (hab : a ≤ b) : f a ≤ f b := by
+  obtain ⟨S,h,eq⟩ := optimum a
+  rw [← eq]
+  exact bound (S := S) ⟨fun x hx => ⟨(h.1 x hx).1, (h.1 x hx).2.trans hab⟩, h.2⟩
+
+private theorem size_bound (n : ℕ) : f n ≤ n := by
+  obtain ⟨S,h,eq⟩ := optimum n
+  have sub : S ⊆ Projection.interval n :=
+    fun x hx => Projection.mem_interval.mpr (h.1 x hx)
+  have boundS := Finset.card_le_card sub
+  unfold Projection.interval at boundS
+  have size := Finset.card_erase_add_one
+    (show 0 ∈ Finset.range (n+1) from Finset.mem_range.mpr (by omega))
+  rw [Finset.card_range] at size
+  omega
+

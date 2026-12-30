@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.pdf binary
+verification/formal/runs/*.txt -text
+verification/formal/runs/*-projection.txt text eol=lf
